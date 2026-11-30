@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TnSeq pipeline (short)
+# TnSeq pipeline
 set -euo pipefail
 
 T=8

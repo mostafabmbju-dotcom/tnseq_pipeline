@@ -6,9 +6,9 @@ Pipeline for TnSeq / TraDIS data (Tn5) in *Acinetobacter baumannii* ATCC 17978: 
 
 | Script | What it does |
 |---|---|
-| `tnseq_short.sh` | Trims Read 1 in two rounds (cutadapt), maps with BWA-MEM, keeps MAPQ ≥ 20, calls junctions from both strands, keeps sites with CPM ≥ 1, counts reads and insertions per gene |
-| `edgeR_short.R` | edgeR: `filterByExpr`, TMM, quasi-likelihood F-test; depleted / enriched genes (FDR < 0.05, \|logFC\| ≥ 1) |
-| `deseq2_short.R` | DESeq2 with default settings, same cut-offs (confirmation) |
+| `tnseq.sh` | Trims Read 1 in two rounds (cutadapt), maps with BWA-MEM, keeps MAPQ ≥ 20, calls junctions from both strands, keeps sites with CPM ≥ 1, counts reads and insertions per gene |
+| `edgeR.R` | edgeR: `filterByExpr`, TMM, quasi-likelihood F-test; depleted / enriched genes (FDR < 0.05, \|logFC\| ≥ 1) |
+| `deseq2.R` | DESeq2 with default settings, same cut-offs (confirmation) |
 | `volcano_plot.R` | Volcano plot with chosen genes labelled |
 
 ## Requirements
@@ -27,9 +27,9 @@ In the working folder:
 ## Run
 
 ```bash
-bash tnseq_short.sh
-Rscript edgeR_short.R
-Rscript deseq2_short.R
+bash tnseq.sh
+Rscript edgeR.R
+Rscript deseq2.R
 Rscript volcano_plot.R
 ```
 
