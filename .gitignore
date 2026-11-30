@@ -1,0 +1,9 @@
+*.fastq.gz
+*.fq.gz
+*.bam
+*.bai
+*.sam
+reference.fasta*
+tnseq_result/
+results/
+.Rhistory
