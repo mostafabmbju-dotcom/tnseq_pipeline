@@ -18,8 +18,8 @@ for i in {1..9}; do
   bwa mem -t $T reference.fasta tnseq_result/$S.t2.fq.gz | samtools sort -@ $T -o tnseq_result/$S.bam -
   samtools index tnseq_result/$S.bam
 
-  # junctions from both strands, MAPQ >= 20
-  samtools view -q 20 -F 0x904 tnseq_result/$S.bam | awk '{
+  # junctions from both strands, MAPQ >= 30
+  samtools view -q 30 -F 0x904 tnseq_result/$S.bam | awk '{
       if (int($2/16) % 2 == 0) { if ($6 ~ /^[0-9]+S/) next; pos = $4 }
       else {
         if ($6 ~ /[0-9]+S$/) next
@@ -30,7 +30,7 @@ for i in {1..9}; do
       print $3 "\t" pos }' | sort | uniq -c > tnseq_result/$S.junctions.txt
 
   # CPM >= 1 (per million mapped reads)
-  MAPPED=$(samtools view -c -q 20 -F 0x904 tnseq_result/$S.bam)
+  MAPPED=$(samtools view -c -q 30 -F 0x904 tnseq_result/$S.bam)
   awk -v m=$MAPPED '$1 / m * 1e6 >= 1 {print $2 "\t" $3 "\t" $1}' tnseq_result/$S.junctions.txt > tnseq_result/$S.true_junctions.txt
 done
 
