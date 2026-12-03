@@ -5,8 +5,8 @@ counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names =
 info <- read.delim("results/genes_full/1_S1_genes.tsv")[, c("locus_tag", "gene", "product")]
 info <- info[!duplicated(info$locus_tag), ]
 
-condition <- factor(rep(c("Control", "Acid_Stress", "LowIron"), each = 3),
-                    levels = c("Control", "Acid_Stress", "LowIron"))
+condition <- factor(rep(c("Control", "Acid_Stress", "Other"), each = 3),
+                    levels = c("Control", "Acid_Stress", "Other"))
 coldata <- data.frame(condition, row.names = colnames(counts))
 
 dds <- DESeqDataSetFromMatrix(counts, coldata, ~ condition)
