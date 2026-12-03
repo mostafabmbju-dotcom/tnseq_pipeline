@@ -6,7 +6,7 @@ Pipeline for TnSeq / TraDIS data (Tn5) in *Acinetobacter baumannii* ATCC 17978: 
 
 | Script | What it does |
 |---|---|
-| `tnseq.sh` | Trims Read 1 in two rounds (cutadapt), maps with BWA-MEM, keeps MAPQ ≥ 20, calls junctions from both strands, keeps sites with CPM ≥ 1, counts reads and insertions per gene |
+| `tnseq.sh` | Trims Read 1 in two rounds (cutadapt), maps with BWA-MEM, keeps MAPQ ≥ 30, calls junctions from both strands, keeps sites with CPM ≥ 1, counts reads and insertions per gene |
 | `edgeR.R` | edgeR: `filterByExpr`, TMM, quasi-likelihood F-test; depleted / enriched genes (FDR < 0.05, \|logFC\| ≥ 1) |
 | `deseq2.R` | DESeq2 with default settings, same cut-offs (confirmation) |
 | `volcano_plot.R` | Volcano plot with chosen genes labelled |
@@ -37,4 +37,4 @@ All output goes to `tnseq_result/` (edgeR results in `tnseq_result/edgeR/`).
 
 ## Method
 
-Trimming and the CPM ≥ 1 filter follow Kyono et al. 2024, *Sci Rep* 14:6756. Changes: the second trim is anchored and reads < 20 bp are dropped; alignments with MAPQ < 20 are removed; junctions are called from both strands (leftmost base for + strand reads, rightmost base for − strand reads).
+Trimming and the CPM ≥ 1 filter follow Kyono et al. 2024, *Sci Rep* 14:6756. Changes: the second trim is anchored and reads < 20 bp are dropped; alignments with MAPQ < 30 are removed; junctions are called from both strands (leftmost base for + strand reads, rightmost base for − strand reads).
