@@ -2,9 +2,7 @@ library(ggplot2)
 
 # ---- Settings ----
 tool   <- "edgeR"     # "edgeR" or "DESeq2"
-stress <- "Acid"      # "Acid" or "LowIron"
-label  <- if (stress == "Acid") "Acid_Stress" else stress
-disp   <- gsub("_", " ", label)
+stress <- "Acid_Stress"   # "Acid_Stress" or "LowIron"
 
 # Genes to label: locus_tag = gene name (shown in italics)
 # Empty list = no labels
@@ -18,15 +16,15 @@ acid_genes <- c(
 )
 iron_genes <- c()
 
-label_genes <- if (stress == "Acid") acid_genes else iron_genes
+label_genes <- if (stress == "Acid_Stress") acid_genes else iron_genes
 
 # ---- Data ----
 if (tool == "edgeR") {
-  res <- read.csv(file.path("tnseq_result/edgeR", paste0(label, "_vs_Control.csv")))
+  res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))
   res$lfc <- res$logFC
   res$fdr <- res$FDR
 } else {
-  res <- read.csv(file.path("tnseq_result", paste0("DESeq2_", label, "_vs_Control.csv")))
+  res <- read.csv(file.path("tnseq_result", paste0("DESeq2_", stress, "_vs_Control.csv")))
   res$lfc <- res$log2FoldChange
   res$fdr <- res$padj
 }
@@ -71,9 +69,9 @@ p <- ggplot(res, aes(lfc, y)) +
                       labels = legend_labels, name = NULL) +
   scale_fill_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647",
                                "Not significant" = "#c8c8c8")) +
-  labs(x = bquote(log[2]~"fold change (" * .(disp) ~ "/ Control)"),
+  labs(x = bquote(log[2]~"fold change (" * .(gsub("_", " ", stress)) ~ "/ Control)"),
        y = expression(-log[10]~"FDR"),
-       title = paste0(disp, " vs Control (", tool, ")")) +
+       title = paste0(gsub("_", " ", stress), " vs Control (", tool, ")")) +
   theme_classic(base_size = 12) +
   theme(legend.position = "top",
         axis.line = element_line(colour = "#6b6b6b", linewidth = 0.4),
@@ -96,7 +94,7 @@ if (nrow(lab) == 0) {
 # ---- Save ----
 out <- file.path("tnseq_result", tool)
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
-name <- file.path(out, paste0("volcano_", label, "_vs_Control"))
+name <- file.path(out, paste0("volcano_", stress, "_vs_Control"))
 ggsave(paste0(name, ".png"), p, width = 7, height = 6, dpi = 300)
 print(p)
 cat("Saved:", paste0(name, ".png"), "\n")
