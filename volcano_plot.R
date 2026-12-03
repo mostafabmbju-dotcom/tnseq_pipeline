@@ -6,6 +6,7 @@ stress <- "Acid_Stress"   # "Acid_Stress" or "LowIron"
 # Genes to label: locus_tag = gene name (shown in italics)
 # Empty list = no labels
 acid_genes <- c(
+  "A1S_0060" = "amsE",
   "A1S_0061" = "itrA",
   "A1S_0062" = "galU",
   "A1S_0065" = "galE",
