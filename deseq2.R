@@ -1,12 +1,12 @@
 library(DESeq2)
 
-counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)
+counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
 
 info <- read.delim("results/genes_full/1_S1_genes.tsv")[, c("locus_tag", "gene", "product")]
 info <- info[!duplicated(info$locus_tag), ]
 
-condition <- factor(rep(c("Control", "Acid_Stress", "Other"), each = 3),
-                    levels = c("Control", "Acid_Stress", "Other"))
+condition <- factor(rep(c("Control", "Acid_Stress"), each = 3),
+                    levels = c("Control", "Acid_Stress"))
 coldata <- data.frame(condition, row.names = colnames(counts))
 
 dds <- DESeqDataSetFromMatrix(counts, coldata, ~ condition)

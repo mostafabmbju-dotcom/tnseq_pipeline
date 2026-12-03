@@ -3,13 +3,13 @@ library(edgeR)
 out <- "tnseq_result/edgeR"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 
-counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)
+counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
 
 info <- read.delim("results/genes_full/1_S1_genes.tsv")[, c("locus_tag", "gene", "product")]
 info <- info[!duplicated(info$locus_tag), ]
 
-group <- factor(rep(c("Control", "Acid_Stress", "Other"), each = 3),
-                levels = c("Control", "Acid_Stress", "Other"))
+group <- factor(rep(c("Control", "Acid_Stress"), each = 3),
+                levels = c("Control", "Acid_Stress"))
 
 y <- DGEList(counts, group = group)
 y <- y[filterByExpr(y, group = group), , keep.lib.sizes = FALSE]
