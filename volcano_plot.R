@@ -1,11 +1,9 @@
 library(ggplot2)
+library(ggrepel)
 
-# ---- Settings ----
 stress <- "Acid_Stress"
 
-# Genes to label: locus_tag = gene name (shown in italics)
-# Empty list = no labels
-acid_genes <- c(
+genes <- c(
   "A1S_0060" = "amsE",
   "A1S_0061" = "itrA",
   "A1S_0062" = "galU",
@@ -17,36 +15,18 @@ acid_genes <- c(
   "A1S_2736" = "adeJ",
   "A1S_2737" = "adeK"
 )
-label_genes <- acid_genes
 
-# ---- Data ----
 res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))
-res$lfc <- res$logFC
-res$fdr <- res$FDR
-res <- res[!is.na(res$fdr) & !is.na(res$lfc), ]
-
-res$y <- -log10(res$fdr)
+res$y <- -log10(res$FDR)
 
 res$status <- "Not significant"
-res$status[res$fdr < 0.05 & res$lfc <= -1] <- "Depleted"
-res$status[res$fdr < 0.05 & res$lfc >=  1] <- "Enriched"
+res$status[res$FDR < 0.05 & res$logFC <= -1] <- "Depleted"
+res$status[res$FDR < 0.05 & res$logFC >=  1] <- "Enriched"
 
-legend_labels <- c("Depleted" = "Depleted",
-                   "Enriched" = "Enriched",
-                   "Not significant" = "Not significant")
+lab <- res[res$locus_tag %in% names(genes), ]
+lab$label <- paste0("italic('", genes[lab$locus_tag], "')")
 
-if (length(label_genes) > 0) {
-  lab <- res[res$locus_tag %in% names(label_genes), ]
-  lab$label <- paste0("italic('", label_genes[lab$locus_tag], "')")
-  missing <- setdiff(names(label_genes), lab$locus_tag)
-  if (length(missing) > 0) message("Not in results (filtered out?): ", paste(missing, collapse = ", "))
-} else {
-  lab <- res[0, ]
-  lab$label <- character(0)
-}
-
-# ---- Plot ----
-p <- ggplot(res, aes(lfc, y)) +
+p <- ggplot(res, aes(logFC, y)) +
   geom_point(data = subset(res, status == "Not significant"),
              colour = "#c8c8c8", size = 1.2) +
   geom_point(data = subset(res, status != "Not significant"),
@@ -55,10 +35,12 @@ p <- ggplot(res, aes(lfc, y)) +
              size = 3, stroke = 0.6, show.legend = FALSE) +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed", colour = "#9a9a9a", linewidth = 0.4) +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "#9a9a9a", linewidth = 0.4) +
-  scale_colour_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647"),
-                      labels = legend_labels, name = NULL) +
-  scale_fill_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647",
-                               "Not significant" = "#c8c8c8")) +
+  geom_text_repel(data = lab, aes(label = label), parse = TRUE, size = 3.4,
+                  colour = "#1a1a1a", box.padding = 0.5,
+                  min.segment.length = 0, segment.colour = "#6b6b6b",
+                  max.overlaps = Inf) +
+  scale_colour_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647"), name = NULL) +
+  scale_fill_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647")) +
   labs(x = expression(log[2]~"fold change"),
        y = expression(-log[10]~"FDR"),
        title = paste0(gsub("_", " ", stress), " vs Control")) +
@@ -69,23 +51,6 @@ p <- ggplot(res, aes(lfc, y)) +
         axis.ticks = element_line(colour = "#6b6b6b", linewidth = 0.4),
         text = element_text(colour = "#1a1a1a"))
 
-if (nrow(lab) == 0) {
-  # no labels
-} else if (requireNamespace("ggrepel", quietly = TRUE)) {
-  p <- p + ggrepel::geom_text_repel(data = lab, aes(label = label), parse = TRUE, size = 3.4,
-                                    colour = "#1a1a1a", box.padding = 0.5,
-                                    min.segment.length = 0, segment.colour = "#6b6b6b",
-                                    max.overlaps = Inf)
-} else {
-  message("Install ggrepel for non-overlapping labels: install.packages('ggrepel')")
-  p <- p + geom_text(data = lab, aes(label = label), parse = TRUE, size = 3.4, colour = "#1a1a1a",
-                     vjust = -1)
-}
-
-# ---- Save ----
-out <- "tnseq_result/edgeR"
-dir.create(out, showWarnings = FALSE, recursive = TRUE)
-name <- file.path(out, paste0("volcano_", stress, "_vs_Control"))
+name <- file.path("tnseq_result/edgeR", paste0("volcano_", stress, "_vs_Control"))
 ggsave(paste0(name, ".png"), p, width = 7, height = 6, dpi = 300)
-print(p)
 cat("Saved:", paste0(name, ".png"), "\n")
