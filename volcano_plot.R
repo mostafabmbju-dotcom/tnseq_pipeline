@@ -9,7 +9,10 @@ stress <- "Acid_Stress"   # "Acid_Stress" or "LowIron"
 acid_genes <- c(
   "A1S_0061" = "itrA",
   "A1S_0062" = "galU",
+  "A1S_0065" = "galE",
   "A1S_0574" = "gacS",
+  "A1S_0579" = "relA",
+  "A1S_2317" = "rlpA",
   "A1S_2735" = "adeI",
   "A1S_2736" = "adeJ",
   "A1S_2737" = "adeK"
