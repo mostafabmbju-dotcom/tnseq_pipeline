@@ -1,7 +1,6 @@
 library(ggplot2)
 
 # ---- Settings ----
-tool   <- "edgeR"     # "edgeR" or "DESeq2"
 stress <- "Acid_Stress"   # "Acid_Stress" or "LowIron"
 
 # Genes to label: locus_tag = gene name (shown in italics)
@@ -22,15 +21,9 @@ iron_genes <- c()
 label_genes <- if (stress == "Acid_Stress") acid_genes else iron_genes
 
 # ---- Data ----
-if (tool == "edgeR") {
-  res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))
-  res$lfc <- res$logFC
-  res$fdr <- res$FDR
-} else {
-  res <- read.csv(file.path("tnseq_result", paste0("DESeq2_", stress, "_vs_Control.csv")))
-  res$lfc <- res$log2FoldChange
-  res$fdr <- res$padj
-}
+res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))
+res$lfc <- res$logFC
+res$fdr <- res$FDR
 res <- res[!is.na(res$fdr) & !is.na(res$lfc), ]
 
 # FDR of exactly 0 cannot be log-transformed: cap at the smallest non-zero value
@@ -93,7 +86,7 @@ if (nrow(lab) == 0) {
 }
 
 # ---- Save ----
-out <- file.path("tnseq_result", tool)
+out <- "tnseq_result/edgeR"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 name <- file.path(out, paste0("volcano_", stress, "_vs_Control"))
 ggsave(paste0(name, ".png"), p, width = 7, height = 6, dpi = 300)
