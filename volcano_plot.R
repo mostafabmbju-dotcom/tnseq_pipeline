@@ -38,12 +38,9 @@ res$status <- "Not significant"
 res$status[res$fdr < 0.05 & res$lfc <= -1] <- "Depleted"
 res$status[res$fdr < 0.05 & res$lfc >=  1] <- "Enriched"
 
-n <- table(factor(res$status, levels = c("Depleted", "Enriched", "Not significant")))
-legend_labels <- c(
-  "Depleted"        = paste0("Depleted (", n["Depleted"], ")"),
-  "Enriched"        = paste0("Enriched (", n["Enriched"], ")"),
-  "Not significant" = "Not significant"
-)
+legend_labels <- c("Depleted" = "Depleted",
+                   "Enriched" = "Enriched",
+                   "Not significant" = "Not significant")
 
 if (length(label_genes) > 0) {
   lab <- res[res$locus_tag %in% names(label_genes), ]
@@ -69,11 +66,12 @@ p <- ggplot(res, aes(lfc, y)) +
                       labels = legend_labels, name = NULL) +
   scale_fill_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647",
                                "Not significant" = "#c8c8c8")) +
-  labs(x = bquote(log[2]~"fold change (" * .(gsub("_", " ", stress)) ~ "/ Control)"),
+  labs(x = expression(log[2]~"fold change"),
        y = expression(-log[10]~"FDR"),
-       title = paste0(gsub("_", " ", stress), " vs Control (", tool, ")")) +
+       title = paste0(gsub("_", " ", stress), " vs Control")) +
   theme_classic(base_size = 12) +
-  theme(legend.position = "top",
+  theme(plot.title = element_text(hjust = 0.5),
+        legend.position = "top",
         axis.line = element_line(colour = "#6b6b6b", linewidth = 0.4),
         axis.ticks = element_line(colour = "#6b6b6b", linewidth = 0.4),
         text = element_text(colour = "#1a1a1a"))
