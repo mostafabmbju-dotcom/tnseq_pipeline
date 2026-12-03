@@ -20,7 +20,7 @@ cutadapt, bwa, samtools, python3, R with edgeR, DESeq2, ggplot2 (ggrepel optiona
 In the working folder:
 
 - `reference.fasta`: ATCC 17978 genome
-- `<i>_S<i>_R1_001.fastq.gz` for samples 1–9 (1–3 Control, 4–6 Acid, 7–9 LowIron)
+- `<i>_S<i>_R1_001.fastq.gz` for samples 1–9 (1–3 Control, 4–6 Acid Stress, 7–9 LowIron)
 - `genes.tsv`: locus_tag, chrom, start, end
 - `results/genes_full/1_S1_genes.tsv`: gene annotation (locus_tag, gene, product), used by the R scripts
 

@@ -20,22 +20,23 @@ colnames(design) <- levels(group)
 y <- estimateDisp(y, design)
 fit <- glmQLFit(y, design)
 
-for (stress in c("Acid", "LowIron")) {
-  con <- makeContrasts(contrasts = paste(stress, "- Control"), levels = design)
-  res <- topTags(glmQLFTest(fit, contrast = con), n = Inf)$table
-  res$locus_tag <- rownames(res)
-  res <- merge(info, res, by = "locus_tag", all.y = TRUE)
+stress <- "Acid"            # condition in the design
+label  <- "Acid_Stress"     # name used for the output files
 
-  res$status <- "not significant"
-  res$status[res$FDR < 0.05 & res$logFC <= -1] <- "depleted"
-  res$status[res$FDR < 0.05 & res$logFC >= 1]  <- "enriched"
+con <- makeContrasts(contrasts = paste(stress, "- Control"), levels = design)
+res <- topTags(glmQLFTest(fit, contrast = con), n = Inf)$table
+res$locus_tag <- rownames(res)
+res <- merge(info, res, by = "locus_tag", all.y = TRUE)
 
-  res <- res[order(res$FDR), ]
-  name <- file.path(out, paste0(stress, "_vs_Control"))
-  write.csv(res, paste0(name, ".csv"), row.names = FALSE)
-  write.csv(res[res$status == "depleted", ], paste0(name, "_depleted.csv"), row.names = FALSE)
-  write.csv(res[res$status == "enriched", ], paste0(name, "_enriched.csv"), row.names = FALSE)
+res$status <- "not significant"
+res$status[res$FDR < 0.05 & res$logFC <= -1] <- "depleted"
+res$status[res$FDR < 0.05 & res$logFC >= 1]  <- "enriched"
 
-  cat(stress, ": depleted =", sum(res$status == "depleted"),
-      "| enriched =", sum(res$status == "enriched"), "\n")
-}
+res <- res[order(res$FDR), ]
+name <- file.path(out, paste0(label, "_vs_Control"))
+write.csv(res, paste0(name, ".csv"), row.names = FALSE)
+write.csv(res[res$status == "depleted", ], paste0(name, "_depleted.csv"), row.names = FALSE)
+write.csv(res[res$status == "enriched", ], paste0(name, "_enriched.csv"), row.names = FALSE)
+
+cat("Acid Stress: depleted =", sum(res$status == "depleted"),
+    "| enriched =", sum(res$status == "enriched"), "\n")
