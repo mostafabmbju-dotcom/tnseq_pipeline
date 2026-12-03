@@ -16,7 +16,7 @@ genes <- c(
   "A1S_2737" = "adeK"
 )
 
-res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))
+res <- read.csv(file.path("q30/edgeR", paste0(stress, "_vs_Control.csv")))
 res$y <- -log10(res$FDR)
 
 res$status <- "Not significant"
@@ -51,6 +51,6 @@ p <- ggplot(res, aes(logFC, y)) +
         axis.ticks = element_line(colour = "#6b6b6b", linewidth = 0.4),
         text = element_text(colour = "#1a1a1a"))
 
-name <- file.path("tnseq_result/edgeR", paste0("volcano_", stress, "_vs_Control"))
+name <- file.path("q30/edgeR", paste0("volcano_", stress, "_vs_Control"))
 ggsave(paste0(name, ".png"), p, width = 7, height = 6, dpi = 300)
 cat("Saved:", paste0(name, ".png"), "\n")

@@ -1,9 +1,9 @@
 library(edgeR)
 
-out <- "tnseq_result/edgeR"
+out <- "q30/edgeR"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 
-counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
+counts <- read.delim("q30/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
 
 info <- read.delim("results/genes_full/1_S1_genes.tsv")[, c("locus_tag", "gene", "product")]
 info <- info[!duplicated(info$locus_tag), ]

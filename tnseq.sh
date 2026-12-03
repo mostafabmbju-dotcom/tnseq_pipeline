@@ -4,22 +4,22 @@ set -euo pipefail
 
 T=8
 [ -f reference.fasta.bwt ] || bwa index reference.fasta
-mkdir -p tnseq_result
+mkdir -p q30
 
 for i in {1..9}; do
   S=${i}_S${i}
 
   cutadapt -j $T -g GAGCATTACGCTGACTTGACGGGAAGATGTGTA -e 0.1 --discard-untrimmed \
-    -o tnseq_result/$S.t1.fq.gz ${S}_R1_001.fastq.gz
+    -o q30/$S.t1.fq.gz ${S}_R1_001.fastq.gz
 
   cutadapt -j $T -g ^TAAGAGACAG -e 0 --discard-untrimmed -m 20 \
-    -o tnseq_result/$S.t2.fq.gz tnseq_result/$S.t1.fq.gz
+    -o q30/$S.t2.fq.gz q30/$S.t1.fq.gz
 
-  bwa mem -t $T reference.fasta tnseq_result/$S.t2.fq.gz | samtools sort -@ $T -o tnseq_result/$S.bam -
-  samtools index tnseq_result/$S.bam
+  bwa mem -t $T reference.fasta q30/$S.t2.fq.gz | samtools sort -@ $T -o q30/$S.bam -
+  samtools index q30/$S.bam
 
   # junctions from both strands, MAPQ >= 30
-  samtools view -q 30 -F 0x904 tnseq_result/$S.bam | awk '{
+  samtools view -q 30 -F 0x904 q30/$S.bam | awk '{
       if (int($2/16) % 2 == 0) { if ($6 ~ /^[0-9]+S/) next; pos = $4 }
       else {
         if ($6 ~ /[0-9]+S$/) next
@@ -27,11 +27,11 @@ for i in {1..9}; do
         while (match(c, /[0-9]+[MDN=X]/)) { len += substr(c, RSTART, RLENGTH-1); c = substr(c, RSTART+RLENGTH) }
         pos = $4 + len - 1
       }
-      print $3 "\t" pos }' | sort | uniq -c > tnseq_result/$S.junctions.txt
+      print $3 "\t" pos }' | sort | uniq -c > q30/$S.junctions.txt
 
   # CPM >= 1 (per million mapped reads)
-  MAPPED=$(samtools view -c -q 30 -F 0x904 tnseq_result/$S.bam)
-  awk -v m=$MAPPED '$1 / m * 1e6 >= 1 {print $2 "\t" $3 "\t" $1}' tnseq_result/$S.junctions.txt > tnseq_result/$S.true_junctions.txt
+  MAPPED=$(samtools view -c -q 30 -F 0x904 q30/$S.bam)
+  awk -v m=$MAPPED '$1 / m * 1e6 >= 1 {print $2 "\t" $3 "\t" $1}' q30/$S.junctions.txt > q30/$S.true_junctions.txt
 done
 
 # reads and insertions per gene (genes.tsv: locus_tag, chrom, start, end)
@@ -43,7 +43,7 @@ reads = {g[0]: [] for g in genes}
 ins = {g[0]: [] for g in genes}
 for s in samples:
     sites = {}
-    for l in open(f"tnseq_result/{s}.true_junctions.txt"):
+    for l in open(f"q30/{s}.true_junctions.txt"):
         c, p, r = l.split()
         sites.setdefault(c.split(".")[0], []).append((int(p), int(r)))
     for c in sites:
@@ -56,7 +56,7 @@ for s in samples:
             n += 1; r += pos[i][1]; i += 1
         reads[tag].append(r); ins[tag].append(n)
 for name, d in (("reads", reads), ("insertions", ins)):
-    with open(f"tnseq_result/gene_{name}.tsv", "w") as out:
+    with open(f"q30/gene_{name}.tsv", "w") as out:
         out.write("locus_tag\t" + "\t".join(samples) + "\n")
         for tag, v in d.items():
             out.write(tag + "\t" + "\t".join(map(str, v)) + "\n")

@@ -33,7 +33,7 @@ Rscript deseq2.R
 Rscript volcano_plot.R
 ```
 
-All output goes to `tnseq_result/` (edgeR results in `tnseq_result/edgeR/`).
+All output goes to `q30/` (edgeR results in `q30/edgeR/`).
 
 ## Method
 

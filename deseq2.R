@@ -1,6 +1,6 @@
 library(DESeq2)
 
-counts <- read.delim("tnseq_result/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
+counts <- read.delim("q30/gene_reads.tsv", row.names = 1, check.names = FALSE)[, 1:6]
 
 info <- read.delim("results/genes_full/1_S1_genes.tsv")[, c("locus_tag", "gene", "product")]
 info <- info[!duplicated(info$locus_tag), ]
@@ -24,7 +24,7 @@ res$status[sig & res$log2FoldChange <= -1] <- "depleted"
 res$status[sig & res$log2FoldChange >= 1]  <- "enriched"
 
 res <- res[order(res$padj), ]
-name <- paste0("tnseq_result/DESeq2_", stress, "_vs_Control")
+name <- paste0("q30/DESeq2_", stress, "_vs_Control")
 write.csv(res, paste0(name, ".csv"), row.names = FALSE)
 write.csv(res[res$status == "depleted", ], paste0(name, "_depleted.csv"), row.names = FALSE)
 write.csv(res[res$status == "enriched", ], paste0(name, "_enriched.csv"), row.names = FALSE)

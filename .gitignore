@@ -4,6 +4,6 @@
 *.bai
 *.sam
 reference.fasta*
-tnseq_result/
+q30/
 results/
 .Rhistory
