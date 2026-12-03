@@ -1,7 +1,7 @@
 library(ggplot2)
 
 # ---- Settings ----
-stress <- "Acid_Stress"   # "Acid_Stress" or "LowIron"
+stress <- "Acid_Stress"
 
 # Genes to label: locus_tag = gene name (shown in italics)
 # Empty list = no labels
@@ -17,9 +17,7 @@ acid_genes <- c(
   "A1S_2736" = "adeJ",
   "A1S_2737" = "adeK"
 )
-iron_genes <- c()
-
-label_genes <- if (stress == "Acid_Stress") acid_genes else iron_genes
+label_genes <- acid_genes
 
 # ---- Data ----
 res <- read.csv(file.path("tnseq_result/edgeR", paste0(stress, "_vs_Control.csv")))

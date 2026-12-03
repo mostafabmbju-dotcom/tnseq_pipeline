@@ -12,22 +12,22 @@ coldata <- data.frame(condition, row.names = colnames(counts))
 dds <- DESeqDataSetFromMatrix(counts, coldata, ~ condition)
 dds <- DESeq(dds)
 
-for (stress in c("Acid_Stress", "LowIron")) {
-  res <- as.data.frame(results(dds, contrast = c("condition", stress, "Control"), alpha = 0.05))
-  res$locus_tag <- rownames(res)
-  res <- merge(info, res, by = "locus_tag", all.y = TRUE)
+stress <- "Acid_Stress"
 
-  sig <- !is.na(res$padj) & res$padj < 0.05
-  res$status <- "not significant"
-  res$status[sig & res$log2FoldChange <= -1] <- "depleted"
-  res$status[sig & res$log2FoldChange >= 1]  <- "enriched"
+res <- as.data.frame(results(dds, contrast = c("condition", stress, "Control"), alpha = 0.05))
+res$locus_tag <- rownames(res)
+res <- merge(info, res, by = "locus_tag", all.y = TRUE)
 
-  res <- res[order(res$padj), ]
-  name <- paste0("tnseq_result/DESeq2_", stress, "_vs_Control")
-  write.csv(res, paste0(name, ".csv"), row.names = FALSE)
-  write.csv(res[res$status == "depleted", ], paste0(name, "_depleted.csv"), row.names = FALSE)
-  write.csv(res[res$status == "enriched", ], paste0(name, "_enriched.csv"), row.names = FALSE)
+sig <- !is.na(res$padj) & res$padj < 0.05
+res$status <- "not significant"
+res$status[sig & res$log2FoldChange <= -1] <- "depleted"
+res$status[sig & res$log2FoldChange >= 1]  <- "enriched"
 
-  cat(stress, ": depleted =", sum(res$status == "depleted"),
-      "| enriched =", sum(res$status == "enriched"), "\n")
-}
+res <- res[order(res$padj), ]
+name <- paste0("tnseq_result/DESeq2_", stress, "_vs_Control")
+write.csv(res, paste0(name, ".csv"), row.names = FALSE)
+write.csv(res[res$status == "depleted", ], paste0(name, "_depleted.csv"), row.names = FALSE)
+write.csv(res[res$status == "enriched", ], paste0(name, "_enriched.csv"), row.names = FALSE)
+
+cat(stress, ": depleted =", sum(res$status == "depleted"),
+    "| enriched =", sum(res$status == "enriched"), "\n")
