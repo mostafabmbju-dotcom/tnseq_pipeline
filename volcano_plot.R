@@ -36,9 +36,11 @@ p <- ggplot(res, aes(logFC, y)) +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed", colour = "#9a9a9a", linewidth = 0.4) +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "#9a9a9a", linewidth = 0.4) +
   geom_text_repel(data = lab, aes(label = label), parse = TRUE, size = 3.4,
-                  colour = "#1a1a1a", box.padding = 0.5,
+                  colour = "#1a1a1a", box.padding = 0.8, point.padding = 0.5,
                   min.segment.length = 0, segment.colour = "#6b6b6b",
-                  max.overlaps = Inf) +
+                  max.overlaps = Inf, seed = 1) +
+  scale_x_continuous(expand = expansion(mult = 0.12)) +
+  scale_y_continuous(expand = expansion(mult = c(0.02, 0.12))) +
   scale_colour_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647"), name = NULL) +
   scale_fill_manual(values = c("Depleted" = "#257de0", "Enriched" = "#ec4647")) +
   labs(x = expression(log[2]~"fold change"),
