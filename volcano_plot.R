@@ -25,8 +25,6 @@ res$lfc <- res$logFC
 res$fdr <- res$FDR
 res <- res[!is.na(res$fdr) & !is.na(res$lfc), ]
 
-# FDR of exactly 0 cannot be log-transformed: cap at the smallest non-zero value
-res$fdr[res$fdr == 0] <- min(res$fdr[res$fdr > 0])
 res$y <- -log10(res$fdr)
 
 res$status <- "Not significant"
